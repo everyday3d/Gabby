@@ -1,5 +1,5 @@
--- Chatterbox's own chat window, in place of the game's. A rounded panel with pill tabs and a pill to type in.
--- It began as Forever Lazy's LazyChat and is now Chatterbox's own (Forever Lazy keeps its copy).
+-- Chitchat's own chat window, in place of the game's. A rounded panel with pill tabs and a pill to type in.
+-- It began as Forever Lazy's LazyChat and is now Chitchat's own (Forever Lazy keeps its copy).
 -- The game still receives and words every message: whatever it writes into its first chat window is copied into mine and
 -- sorted into tabs. Typing goes through the game's own edit box, moved into my window.
 --   Tabs are yours: add one with the +, right-click a tab to change what it shows, pop it out into its own window or remove it.
@@ -367,7 +367,7 @@ local function ShowPlayer(self, link)
 end
 
 local function MakeLog(index, parent)
-    local f = CreateFrame("ScrollingMessageFrame", "ChatterboxChatLog" .. index, parent or box)
+    local f = CreateFrame("ScrollingMessageFrame", "ChitchatChatLog" .. index, parent or box)
     f:SetFontObject(_G.ChatFontNormal or _G.GameFontHighlight)
     f:SetJustifyH("LEFT")
     f:SetFading(false)
@@ -450,7 +450,7 @@ local function Pop(id, quiet)
     local db = DB()
     db.cbPop = db.cbPop or {}
     db.cbPop[id] = db.cbPop[id] or { 140, 140, 320, 200 }
-    local pop = CreateFrame("Frame", "ChatterboxPop" .. id, UIParent)
+    local pop = CreateFrame("Frame", "ChitchatPop" .. id, UIParent)
     pop:SetFrameStrata("LOW")
     pop:SetClampedToScreen(true)
     pop:SetMovable(true)
@@ -726,7 +726,7 @@ local function ShowMenu(anchor, entries)
         catcher:EnableMouse(true)
         catcher:SetScript("OnMouseDown", CloseMenu)
         catcher:Hide()
-        menu = CreateFrame("Frame", "ChatterboxMenu", UIParent)
+        menu = CreateFrame("Frame", "ChitchatMenu", UIParent)
         menu:SetFrameStrata("FULLSCREEN_DIALOG")
         menu:SetSize(190, 10)
         menu:EnableMouse(true)
@@ -765,7 +765,7 @@ end
 local copyWin
 function addon.CopyWindow(title, text)
     if not copyWin then
-        copyWin = CreateFrame("Frame", "ChatterboxCopy", UIParent)
+        copyWin = CreateFrame("Frame", "ChitchatCopy", UIParent)
         copyWin:SetSize(520, 340)
         copyWin:SetPoint("CENTER")
         copyWin:SetFrameStrata("DIALOG")
@@ -785,7 +785,7 @@ function addon.CopyWindow(title, text)
         local hint = copyWin:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
         hint:SetPoint("BOTTOMLEFT", 16, 16)
         hint:SetText("Click in the text, Ctrl+A to select all, Ctrl+C to copy.")
-        local scroll = CreateFrame("ScrollFrame", "ChatterboxCopyScroll", copyWin, "UIPanelScrollFrameTemplate")
+        local scroll = CreateFrame("ScrollFrame", "ChitchatCopyScroll", copyWin, "UIPanelScrollFrameTemplate")
         scroll:SetPoint("TOPLEFT", 14, -36)
         scroll:SetPoint("BOTTOMRIGHT", -34, 44)
         local eb = CreateFrame("EditBox", nil, scroll)
@@ -833,7 +833,7 @@ end
 
 EditTab = function(spec)
     if not editor then
-        editor = CreateFrame("Frame", "ChatterboxTabEditor", UIParent)
+        editor = CreateFrame("Frame", "ChitchatTabEditor", UIParent)
         editor:SetSize(330, 380)
         editor:SetPoint("CENTER")
         editor:SetFrameStrata("DIALOG")
@@ -846,7 +846,7 @@ EditTab = function(spec)
         local t = editor:CreateFontString(nil, "OVERLAY", "GameFontNormal")
         t:SetPoint("TOPLEFT", 16, -12)
         t:SetText("Tab")
-        local nameBox = CreateFrame("EditBox", "ChatterboxTabName", editor, "InputBoxTemplate")
+        local nameBox = CreateFrame("EditBox", "ChitchatTabName", editor, "InputBoxTemplate")
         nameBox:SetPoint("TOPLEFT", 22, -38)
         nameBox:SetSize(200, 22)
         nameBox:SetAutoFocus(false)
@@ -925,7 +925,7 @@ end
 local function TabButton(i)
     local tab = tabBtns[i]
     if tab then return tab end
-    tab = CreateFrame("Button", "ChatterboxChatTab" .. i, box)
+    tab = CreateFrame("Button", "ChitchatChatTab" .. i, box)
     tab:SetSize(86, 26)
     tab:SetFrameLevel(7)
     tab.plate = Plate(tab, 13)
@@ -1062,7 +1062,7 @@ local function SmallButton(name, text, w, fn)
 end
 
 local function Make()
-    box = CreateFrame("Frame", "ChatterboxChat", UIParent)
+    box = CreateFrame("Frame", "ChitchatChat", UIParent)
     box:SetFrameStrata("LOW")
     box:SetFrameLevel(5)
     box:SetClampedToScreen(true)
@@ -1073,11 +1073,11 @@ local function Make()
     Grabbable(box)
     box.plate = Plate(box, 22)
 
-    plusBtn = SmallButton("ChatterboxPlus", "+", PLUS_W - 4, NewTab)
+    plusBtn = SmallButton("ChitchatPlus", "+", PLUS_W - 4, NewTab)
     plusBtn:SetSize(PLUS_W - 4, 26)
-    findBtn = SmallButton("ChatterboxFind", L("Find"), 44, function() Search(not searching) end)
+    findBtn = SmallButton("ChitchatFind", L("Find"), 44, function() Search(not searching) end)
     findBtn:SetPoint("BOTTOMRIGHT", box, "TOPRIGHT", -8, 4)
-    copyBtn = SmallButton("ChatterboxCopyButton", L("Copy"), 44, function() addon.CopyWindow(L("Chatterbox: ") .. ((tabs[current] and state[tabs[current]].spec.name) or ""), TabText2(current)) end)
+    copyBtn = SmallButton("ChitchatCopyButton", L("Copy"), 44, function() addon.CopyWindow(L("Chitchat: ") .. ((tabs[current] and state[tabs[current]].spec.name) or ""), TabText2(current)) end)
     copyBtn:SetPoint("RIGHT", findBtn, "LEFT", -4, 0)
 
     BuildTabs()
@@ -1086,7 +1086,7 @@ local function Make()
     PlaceLog(results)
     results:Hide()
 
-    searchBox = CreateFrame("EditBox", "ChatterboxSearch", box, "InputBoxTemplate")
+    searchBox = CreateFrame("EditBox", "ChitchatSearch", box, "InputBoxTemplate")
     searchBox:SetPoint("TOPLEFT", box, "TOPLEFT", 20, -9)
     searchBox:SetPoint("TOPRIGHT", box, "TOPRIGHT", -34, -9)
     searchBox:SetHeight(22)
@@ -1097,7 +1097,7 @@ local function Make()
     searchBox:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
     searchBox:Hide()
 
-    latestBtn = CreateFrame("Button", "ChatterboxLatest", box)
+    latestBtn = CreateFrame("Button", "ChitchatLatest", box)
     latestBtn:SetSize(96, 22)
     latestBtn:SetPoint("BOTTOMRIGHT", box, "BOTTOMRIGHT", -16, 50)
     latestBtn:SetFrameLevel(9)
@@ -1112,7 +1112,7 @@ local function Make()
     end)
     latestBtn:Hide()
 
-    editPill = CreateFrame("Frame", "ChatterboxChatType", box)
+    editPill = CreateFrame("Frame", "ChitchatChatType", box)
     editPill:SetPoint("BOTTOMLEFT", box, "BOTTOMLEFT", 10, 9)
     editPill:SetPoint("BOTTOMRIGHT", box, "BOTTOMRIGHT", -10, 9)
     editPill:SetHeight(32)
@@ -1122,7 +1122,7 @@ local function Make()
     editHint:SetPoint("LEFT", editPill, "LEFT", 16, 0)
     editHint:SetText(L("Press Enter to chat"))
 
-    local grip = CreateFrame("Button", "ChatterboxChatGrip", box)
+    local grip = CreateFrame("Button", "ChitchatChatGrip", box)
     grip:SetSize(16, 16)
     grip:SetPoint("TOPRIGHT", box, "TOPRIGHT", -5, -5)
     grip:SetFrameLevel(8)
@@ -1217,7 +1217,7 @@ end
 
 local function HideGameChat()
     local chat = _G.ChatFrame1
-    hidden = CreateFrame("Frame", "ChatterboxChatHidden", UIParent)
+    hidden = CreateFrame("Frame", "ChitchatChatHidden", UIParent)
     hidden:Hide()
     for _, name in ipairs({ "GeneralDockManager", "ChatFrame1Tab", "ChatFrame1ButtonFrame", "ChatFrameMenuButton",
         "ChatFrameChannelButton", "QuickJoinToastButton", "ChatFrame1ResizeButton" }) do
@@ -1266,7 +1266,7 @@ local function Start()
     if running or not (db and db.chat and chat and hooksecurefunc) then return end
     local other = Rival()
     if other then
-        Print(string.format(L("Chatterbox is staying out of the way while %s is on."), other))
+        Print(string.format(L("Chitchat is staying out of the way while %s is on."), other))
         return
     end
     Make()

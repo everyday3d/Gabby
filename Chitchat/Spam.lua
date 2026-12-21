@@ -1,6 +1,6 @@
 -- Spam filters (beta, off until turned on): gold sellers first, then repeated messages and my own blocked words.
 -- Lines are dropped on their way in (a chat filter), so they never reach the window. Nothing is ever hidden from friends, guild,
--- group or myself. What was dropped is counted and the last few are kept: /chatterbox spam shows them.
+-- group or myself. What was dropped is counted and the last few are kept: /chitchat spam shows them.
 --   addon.SpamScore(text)        points and the reasons for a line of text (the gold-seller test)
 --   addon.SpamBlocked()          the list of recent blocked lines, newest last
 local ADDON, ns = ...
@@ -81,7 +81,7 @@ function addon.SpamBlockName(name)
     db.spamSellers = db.spamSellers or {}
     db.spamSellers[short] = true
     if db.spamAllow then db.spamAllow[short] = nil end
-    addon.Print(short .. " is blocked as a seller (undo: /chatterbox spam allow " .. short .. ")")
+    addon.Print(short .. " is blocked as a seller (undo: /chitchat spam allow " .. short .. ")")
 end
 function addon.SpamAllow(name)
     local short = Short(name)
@@ -214,13 +214,13 @@ if ChatFrame_AddMessageEventFilter then
 end
 
 --------------------------------------------------------------------------------
--- /chatterbox spam
+-- /chitchat spam
 --------------------------------------------------------------------------------
 local win
 function addon.SpamReport()
     if not CreateFrame then return end
     if not win then
-        win = CreateFrame("Frame", "ChatterboxSpamWindow", UIParent)
+        win = CreateFrame("Frame", "ChitchatSpamWindow", UIParent)
         win:SetSize(560, 400)
         win:SetPoint("CENTER")
         win:SetFrameStrata("DIALOG")
@@ -257,7 +257,7 @@ function addon.SpamReport()
         close:SetText("Close")
         close:SetScript("OnClick", function() win:Hide() end)
     end
-    win.title:SetText("Chatterbox: blocked spam (beta)")
+    win.title:SetText("Chitchat: blocked spam (beta)")
     win.sub:SetText(string.format("Since you logged in: %d gold-seller, %d repeated, %d by your words, %d from known sellers. Newest first.", count.gold, count.repeats, count.words, count.sellers))
     local shown = 0
     for i = #blocked, 1, -1 do

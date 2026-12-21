@@ -10,4 +10,4 @@
 - The whole window hides when chat is quiet and comes back with a new line, the mouse or typing (turn it off, or choose how long, in the options). Optional fade in combat.
 - Looks: Navy, Glass and Dark, and your own colour for each kind of message.
 - :skull: :star: :circle: :diamond: :triangle: :moon: :square: :cross: become raid mark pictures in chat, and typed they go out as the game's own marks.
-- Spam filters (beta, off until you turn them on): gold sellers (prices, websites, spelled-out tricks, power-levelling ads), the same message said again within a minute, and your own blocked words. Friends, guild, group and you are never filtered. Someone caught selling twice is blocked from then on. /chatterbox spam lists what was blocked, with a Not spam button for each.
+- Spam filters (beta, off until you turn them on): gold sellers (prices, websites, spelled-out tricks, power-levelling ads), the same message said again within a minute, and your own blocked words. Friends, guild, group and you are never filtered. Someone caught selling twice is blocked from then on. /chitchat spam lists what was blocked, with a Not spam button for each.
