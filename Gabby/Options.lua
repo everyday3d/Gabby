@@ -111,9 +111,15 @@ local function Build()
     Slider("Hide after (seconds)", 5, 120, 5, "%d", function() return tonumber(DB().chatIdleSeconds) or 15 end, function(v) DB().chatIdleSeconds = v end)
     Check("Only dim it when it is quiet (when hiding is off)", function() return DB().chatFade ~= false end, function(v) DB().chatFade = OffFlag(v) end)
     Check("Fade the chat window in combat", function() return DB().chatCombatFade == true end, function(v) DB().chatCombatFade = v and true or nil end)
+    for _, t in ipairs({ { "guild", "Guild" }, { "party", "Party" }, { "trade", "Trade" }, { "lfg", "LFG" }, { "loot", "Loot" }, { "mentions", "Mentions" } }) do
+        Check("Show the " .. t[2] .. " tab (off: its lines stay in General)",
+            function() return addon.ChatTabIsOn and addon.ChatTabIsOn(t[1]) end,
+            function(v) if addon.ChatTabSet then addon.ChatTabSet(t[1], v and true or false) end end)
+    end
     Slider("Chat window scale", 60, 180, 5, "%d%%", function() return math.floor((DB().chatScale or 1) * 100 + 0.5) end,
         function(v) if addon.ChatScale then addon.ChatScale(v / 100) else DB().chatScale = v / 100 end end)
     Slider("Chat text size", 10, 40, 1, "%d", function() return DB().chatTextSize or 13 end, function(v) DB().chatTextSize = v; Changed() end)
+    Slider("Tab and button text size", 10, 28, 1, "%d", function() return DB().chatTabSize or 16 end, function(v) DB().chatTabSize = v; Changed() end)
     Slider("Chat background", 0, 100, 5, "%d%%", function() return math.floor((DB().chatAlpha or 0.92) * 100 + 0.5) end,
         function(v) DB().chatAlpha = v / 100; Changed() end)
     Button("Put the chat window back", 180, function() if addon.ChatReset then addon.ChatReset() end end)

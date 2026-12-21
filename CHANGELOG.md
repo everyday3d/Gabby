@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1
+- Tabs can be turned off: tick or untick Guild, Party, Trade, LFG, Loot and Mentions in the options, or right-click a tab and choose Turn this tab off. Whatever a tab held still shows in General.
+- Only four tabs to begin with (General, Guild, Party, Trade). LFG, Loot and Mentions are there to turn on. A window still on the first seven tabs moves to the new start.
+- The tabs and buttons are bigger and easier to read, with a size slider in the options. The text shrinks only as far as it must to fit the window.
+- Fixed a stray search bar showing across the top of the chat area when you were not searching.
 ## 0.1.0
 - First release: the chat window and the chat tweaks from Forever Lazy, on their own.
 - No Whispers tab: whispers are Heyo's job (they still show in General). The whisper sound plays unless Heyo or another whisper addon is running.

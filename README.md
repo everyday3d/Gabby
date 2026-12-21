@@ -2,13 +2,13 @@
 
 <p align="center"><img src="docs/logo.png" alt="Gabby" width="200"></p>
 
-A chat window of its own for WoW Forever: a rounded panel with pill tabs (General, Guild, Party, Loot), alerts when someone says your name, and a pill to type in. There is no Whispers tab on purpose: whispers are [Heyo](https://github.com/everyday3d/Heyo)'s job (they still show in General). Plus the usual chat tweaks.
+A chat window of its own for WoW Forever: a rounded panel with pill tabs (General, Guild, Party, Trade), alerts when someone says your name, and a pill to type in. There is no Whispers tab on purpose: whispers are [Heyo](https://github.com/everyday3d/Heyo)'s job (they still show in General). Plus the usual chat tweaks.
 
 It is the chat part of [Forever Lazy](https://github.com/everyday3d/ForeverLazy), on its own. If Forever Lazy is installed, its own chat is in charge and Gabby stays out of the way.
 
 ## The window
 
-- Tabs for General, Guild, Party and Loot.
+- Tabs for General, Guild, Party and Trade, with LFG, Loot and Mentions to turn on.
 - Drag it by a tab, size it from the corner, lock it in place.
 - Keeps your chat after a reload or logout, fades when it is quiet, and alerts you when someone says your name.
 - Scale, text size and background are sliders in the options.
@@ -19,7 +19,7 @@ All off until you turn them on (Options > AddOns > Gabby, or the preset button):
 
 ## Tabs and more
 
-- Tabs: General, Guild, Party, Trade, LFG, Loot and Mentions to start. **+** adds a tab; right-click a tab to change what it shows, pop it out into its own window, or remove it.
+- Tabs: General, Guild, Party and Trade to start; LFG, Loot and Mentions are there to turn on (options, or right-click a tab to turn it off, and what it held stays in General). **+** adds a tab; right-click a tab to change what it shows, pop it out into its own window, or remove it.
 - **Find** searches the tab you are in, **Copy** puts its text in a window you can copy from, **Latest** jumps to the newest line.
 - Hover a name for class, race, level and guild. Ctrl + right-click a name to block a gold seller (spam filters on).
 - The whole window hides when chat is quiet and comes back with a new line, the mouse or typing.

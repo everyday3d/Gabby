@@ -16,7 +16,20 @@ local function Secret(v) return issecretvalue and issecretvalue(v) end
 local ROUND = "Interface\\AddOns\\" .. ADDON .. "\\media\\chat_round"
 local WIDTH, HEIGHT = 520, 230
 local KEEP = 500
-local TOOLS_W, PLUS_W = 100, 26
+local TOOLS_W, PLUS_W = 150, 36
+
+-- the tabs and buttons are sized for reading: text size db.chatTabSize (default 16), height follows it
+local function TabSize() return DB().chatTabSize or 16 end
+local function TabHeight() return TabSize() + 14 end
+local fitted                  -- the size the tab row actually uses: the chosen size, shrunk only as far as needed to fit the window
+local function TabFont(fs, size)
+    if not (fs and fs.SetFont) then return end
+    local base = _G.GameFontHighlight
+    local path, _, flags
+    if base and base.GetFont then path, _, flags = base:GetFont() end
+    if path then pcall(fs.SetFont, fs, path, size or fitted or TabSize(), flags or "") end
+end
+local function Wide(text, pad, size) return math.max(30, math.floor(pad + #text * (size or fitted or TabSize()) * 0.62)) end
 
 --------------------------------------------------------------------------------
 -- Looks
@@ -56,9 +69,10 @@ local DEFAULT_TABS = {
     { id = "guild", name = "Guild", src = { guild = true } },
     { id = "party", name = "Party", src = { party = true } },
     { id = "trade", name = "Trade", src = { trade = true } },
-    { id = "lfg", name = "LFG", src = { lfg = true } },
-    { id = "loot", name = "Loot", src = { loot = true } },
-    { id = "mentions", name = "Mentions", src = { mentions = true } },
+    -- only the first four are on to begin with; the rest are there to turn on (Options, or none of their lines are lost: General has them)
+    { id = "lfg", name = "LFG", src = { lfg = true }, off = true },
+    { id = "loot", name = "Loot", src = { loot = true }, off = true },
+    { id = "mentions", name = "Mentions", src = { mentions = true }, off = true },
 }
 local function Copy(t)
     if type(t) ~= "table" then return t end
@@ -69,7 +83,27 @@ end
 local function TabList()
     local db = DB()
     if type(db.cbTabs) ~= "table" or #db.cbTabs == 0 or not db.cbTabs[1].all then db.cbTabs = Copy(DEFAULT_TABS) end
+    -- once: a window still on the untouched first seven tabs moves to the new start of four; edited tab lists are left alone
+    if db.cbTabsV ~= 2 then
+        db.cbTabsV = 2
+        local same = #db.cbTabs == #DEFAULT_TABS
+        for i, d in ipairs(DEFAULT_TABS) do
+            local s = db.cbTabs[i]
+            if not (same and s and s.id == d.id and s.name == d.name and not s.off) then same = false end
+        end
+        if same then
+            for _, s in ipairs(db.cbTabs) do
+                for _, d in ipairs(DEFAULT_TABS) do if d.id == s.id and d.off then s.off = true end end
+            end
+        end
+    end
     return db.cbTabs
+end
+-- the tabs that are switched on: a tab that is off has no button, and what it would have held is still in General
+local function Active()
+    local out = {}
+    for _, spec in ipairs(TabList()) do if not spec.off then out[#out + 1] = spec end end
+    return out
 end
 
 --------------------------------------------------------------------------------
@@ -537,7 +571,7 @@ local function Receive(text, r, g, b, id, old, kept)
     text = Marks(text)
     if type(r) == "number" and not Secret(r) then r, g, b = Recolour(set, r, g, b) end
     if not old then Wake(); Keep(text, r, g, b, KeyString(set)) end
-    for _, spec in ipairs(TabList()) do
+    for _, spec in ipairs(Active()) do
         local tab = tabs[spec.id]
         if tab and Matches(spec, set) then
             tab.log:AddMessage(text, r, g, b)
@@ -560,7 +594,7 @@ end
 --------------------------------------------------------------------------------
 Paint = function()
     local th = Theme()
-    for _, spec in ipairs(TabList()) do
+    for _, spec in ipairs(Active()) do
         local tab = tabs[spec.id]
         if tab then
             local on = spec.id == current
@@ -572,6 +606,8 @@ Paint = function()
         end
     end
     if results then results:SetShown(searching and searchBox and (searchBox:GetText() or "") ~= "") end
+    -- the search bar is only there while searching, so there is never a second typing bar
+    if searchBox and searchBox.SetShown then searchBox:SetShown(searching and true or false) end
 end
 
 function addon.ChatPick(id)
@@ -926,10 +962,11 @@ local function TabButton(i)
     local tab = tabBtns[i]
     if tab then return tab end
     tab = CreateFrame("Button", "GabbyChatTab" .. i, box)
-    tab:SetSize(86, 26)
+    tab:SetSize(86, TabHeight())
     tab:SetFrameLevel(7)
-    tab.plate = Plate(tab, 13)
+    tab.plate = Plate(tab, math.floor(TabHeight() / 2))
     tab.label = tab:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    TabFont(tab.label)
     tab.label:SetPoint("CENTER")
     tab.unread = 0
     tab:RegisterForClicks("LeftButtonUp", "RightButtonUp")
@@ -943,7 +980,10 @@ local function TabButton(i)
             else
                 entries[#entries + 1] = { "Pop out into its own window", function() Pop(spec.id) end }
             end
-            if not spec.all then entries[#entries + 1] = { "Remove this tab", function() EditTab(spec); if editor and editor.remove then editor.remove:Click() end end } end
+            if not spec.all then
+                entries[#entries + 1] = { "Turn this tab off", function() addon.ChatTabSet(spec.id, false) end }
+                entries[#entries + 1] = { "Remove this tab", function() EditTab(spec); if editor and editor.remove then editor.remove:Click() end end }
+            end
             ShowMenu(self, entries)
         else
             addon.ChatPick(spec.id)
@@ -956,21 +996,29 @@ end
 
 Layout = function()
     if not box then return end
-    local list = TabList()
-    local avail = (box:GetWidth() or WIDTH) - 24 - TOOLS_W - PLUS_W
-    local want, total = {}, 0
-    for i, spec in ipairs(list) do
-        local w = math.max(48, 18 + #L(spec.name) * 7)
-        want[i] = w
-        total = total + w + 4
+    local list = Active()
+    local boxW = box:GetWidth() or WIDTH
+    -- the chosen text size is used if the row fits; if not, the text shrinks (never below 10) until it does
+    local size = TabSize()
+    local function Needed(s)
+        local total = 24 + (s + 16) + Wide(L("Copy"), 16, s) + Wide(L("Find"), 16, s) + 12
+        for _, spec in ipairs(list) do total = total + Wide(L(spec.name), 16, s) + 4 end
+        return total
     end
-    local scale = total > avail and avail / total or 1
+    while size > 10 and Needed(size) > boxW do size = size - 1 end
+    fitted = size
+    local h = size + 14
+    for _, tab in ipairs(tabBtns) do TabFont(tab.label, size); tab:SetHeight(h) end
+    for _, b in pairs({ plusBtn = plusBtn, findBtn = findBtn, copyBtn = copyBtn, latestBtn = latestBtn }) do TabFont(b.label, size); b:SetHeight(h) end
+    plusBtn:SetWidth(size + 14)
+    findBtn:SetWidth(Wide(L("Find"), 16, size)); copyBtn:SetWidth(Wide(L("Copy"), 16, size))
+    if latestBtn then latestBtn:SetWidth(Wide("Latest", 22, size)) end
     local x = 12
     for i, spec in ipairs(list) do
         local tab = tabBtns[i]
         if tab then
-            local w = math.max(34, math.floor(want[i] * scale))
-            tab:SetSize(w, 26)
+            local w = Wide(L(spec.name), 16, size)
+            tab:SetSize(w, h)
             tab:ClearAllPoints()
             tab:SetPoint("BOTTOMLEFT", box, "TOPLEFT", x, 4)
             x = x + w + 4
@@ -978,12 +1026,18 @@ Layout = function()
     end
     plusBtn:ClearAllPoints()
     plusBtn:SetPoint("BOTTOMLEFT", box, "TOPLEFT", x, 4)
-    plusBtn:SetShown(#list < 12)
+    plusBtn:SetShown(#TabList() < 12)
 end
 
 BuildTabs = function()
-    local list = TabList()
+    local list = Active()
     tabs = {}
+    for _, spec in ipairs(TabList()) do
+        if spec.off then
+            if logs[spec.id] then logs[spec.id]:Hide() end
+            Unpop(spec.id)
+        end
+    end
     for i, spec in ipairs(list) do
         local tab = TabButton(i)
         state[tab] = { spec = spec }
@@ -996,6 +1050,37 @@ BuildTabs = function()
     if not tabs[current] then current = "all" end
     Layout()
     Paint()
+end
+
+function addon.ChatTabIsOn(id)
+    for _, spec in ipairs(TabList()) do
+        if spec.id == id then return not spec.off end
+    end
+    return false
+end
+
+-- turning a tab off takes away its button; its lines are still in General. Turning on a default tab that was removed puts it back.
+function addon.ChatTabSet(id, on)
+    local list = TabList()
+    local found
+    for _, spec in ipairs(list) do if spec.id == id then found = spec break end end
+    if found then
+        if found.all then return end
+        found.off = (not on) or nil
+    elseif on then
+        local rank
+        for i, d in ipairs(DEFAULT_TABS) do if d.id == id then rank = i; found = Copy(d) end end
+        if not found then return end
+        found.off = nil
+        local at = #list + 1
+        for i, spec in ipairs(list) do
+            local r
+            for j, d in ipairs(DEFAULT_TABS) do if d.id == spec.id then r = j end end
+            if not r or r > rank then at = i break end
+        end
+        table.insert(list, at, found)
+    end
+    if running then BuildTabs() end
 end
 
 function addon.ChatResetTabs()
@@ -1051,10 +1136,11 @@ end
 --------------------------------------------------------------------------------
 local function SmallButton(name, text, w, fn)
     local b = CreateFrame("Button", name, box)
-    b:SetSize(w, 22)
+    b:SetSize(w, TabHeight())
     b:SetFrameLevel(7)
-    b.plate = Plate(b, 11)
+    b.plate = Plate(b, math.floor(TabHeight() / 2))
     b.label = b:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    TabFont(b.label)
     b.label:SetPoint("CENTER")
     b.label:SetText(text)
     b:SetScript("OnClick", fn)
@@ -1074,10 +1160,9 @@ local function Make()
     box.plate = Plate(box, 22)
 
     plusBtn = SmallButton("GabbyPlus", "+", PLUS_W - 4, NewTab)
-    plusBtn:SetSize(PLUS_W - 4, 26)
-    findBtn = SmallButton("GabbyFind", L("Find"), 44, function() Search(not searching) end)
+    findBtn = SmallButton("GabbyFind", L("Find"), Wide(L("Find"), 22), function() Search(not searching) end)
     findBtn:SetPoint("BOTTOMRIGHT", box, "TOPRIGHT", -8, 4)
-    copyBtn = SmallButton("GabbyCopyButton", L("Copy"), 44, function() addon.CopyWindow(L("Gabby: ") .. ((tabs[current] and state[tabs[current]].spec.name) or ""), TabText2(current)) end)
+    copyBtn = SmallButton("GabbyCopyButton", L("Copy"), Wide(L("Copy"), 22), function() addon.CopyWindow(L("Gabby: ") .. ((tabs[current] and state[tabs[current]].spec.name) or ""), TabText2(current)) end)
     copyBtn:SetPoint("RIGHT", findBtn, "LEFT", -4, 0)
 
     BuildTabs()
@@ -1098,11 +1183,12 @@ local function Make()
     searchBox:Hide()
 
     latestBtn = CreateFrame("Button", "GabbyLatest", box)
-    latestBtn:SetSize(96, 22)
+    latestBtn:SetSize(Wide("Latest", 28), TabHeight())
     latestBtn:SetPoint("BOTTOMRIGHT", box, "BOTTOMRIGHT", -16, 50)
     latestBtn:SetFrameLevel(9)
-    latestBtn.plate = Plate(latestBtn, 11)
+    latestBtn.plate = Plate(latestBtn, math.floor(TabHeight() / 2))
     latestBtn.label = latestBtn:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    TabFont(latestBtn.label)
     latestBtn.label:SetPoint("CENTER")
     latestBtn.label:SetText("Latest")
     latestBtn:SetScript("OnClick", function()
@@ -1154,6 +1240,7 @@ local function Dress()
     Size(results)
     for _, pop in pairs(pops) do Size(pop.log) end
     if db.chatLock then box.grip:Hide() else box.grip:Show() end
+    Layout()
     Paint()
 end
 
