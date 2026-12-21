@@ -1,0 +1,114 @@
+-- Chatterbox: what the shared chat files stand on (settings, printing, /chatterbox).
+-- LazyChat.lua (the chat window) and ChatTweaks.lua (Prat-like tweaks) are shared with Forever Lazy and expect ns.addon and ns.L.
+-- With Forever Lazy installed, its own chat is in charge and this addon stays quiet.
+local ADDON, ns = ...
+
+local addon = {}
+ns.addon = addon
+
+-- the shared files talk about Forever Lazy and its command: say mine instead
+local SWAPS = { { "/lazy chat", "/chatterbox" }, { "Forever Lazy", "Chatterbox" }, { "LazyChat", "Chatterbox" } }
+function addon.Reword(s)
+    if type(s) ~= "string" then return s end
+    for _, swap in ipairs(SWAPS) do
+        local from, to = swap[1], swap[2]
+        local at = s:find(from, 1, true)
+        while at do
+            s = s:sub(1, at - 1) .. to .. s:sub(at + #from)
+            at = s:find(from, at + #to, true)
+        end
+    end
+    return s
+end
+ns.L = addon.Reword
+
+local function Say(line)
+    if DEFAULT_CHAT_FRAME then DEFAULT_CHAT_FRAME:AddMessage(line) else print(line) end
+end
+function addon.Print(msg) Say("|cff33d6c0Chatterbox:|r " .. addon.Reword(tostring(msg))) end
+
+local function Loaded(name)
+    local loaded = (C_AddOns and C_AddOns.IsAddOnLoaded) or IsAddOnLoaded
+    return loaded ~= nil and loaded(name) and true or false
+end
+-- decided now, before the shared files run: they do nothing at all when this is set (Forever Lazy loads first, see the .toc)
+addon.chatQuiet = Loaded("ForeverLazy") or nil
+addon.chatNoWhispers = true     -- no Whispers tab: whispers are Heyo's job (they still show in General)
+
+-- an addon that takes over whispers makes its own sound, so Chatterbox keeps quiet when one of these is running (add more here)
+local WHISPER_ADDONS = { "Heyo", "WIM", "Chatterino" }
+function addon.WhisperElsewhere()
+    for _, name in ipairs(WHISPER_ADDONS) do if Loaded(name) then return name end end
+    return nil
+end
+
+local db
+function addon.InitDB()
+    ChatterboxDB = ChatterboxDB or {}
+    db = ChatterboxDB
+    if not db.setUp then
+        db.setUp = true
+        db.chat = true          -- installing this addon is asking for the chat window
+    end
+    return db
+end
+function addon.GetDB() return db or addon.InitDB() end
+function addon.GetRoot() return db or addon.InitDB() end
+function addon.RefreshOptions() if addon.OptionsRefresh then addon.OptionsRefresh() end end
+
+local QUIET = "Forever Lazy is installed, so its own chat is in charge (Options > Chat window). Chatterbox is staying out of the way."
+
+local function Command(msg)
+    -- not through Reword: this one really does mean Forever Lazy's chat
+    if addon.chatQuiet then Say("|cff33d6c0Chatterbox:|r " .. QUIET); return end
+    local a, rest = (msg or ""):match("^%s*(%S*)%s*(.-)%s*$")
+    a = (a or ""):lower()
+    if a == "" or a == "options" or a == "settings" or a == "config" then
+        if addon.OpenOptions then addon.OpenOptions() end
+    elseif a == "on" or a == "off" then
+        if addon.ChatEnable then addon.ChatEnable(a == "on") end
+        addon.Print("the chat window is " .. a .. (a == "off" and " (type /reload to get the game's own back)" or ""))
+        addon.RefreshOptions()
+    elseif a == "reset" then
+        if addon.ChatReset then addon.ChatReset() end
+    elseif a == "tabs" then
+        if addon.ChatResetTabs then addon.ChatResetTabs() end
+        addon.Print("the tabs are back to the usual ones")
+    elseif a == "spam" then
+        local sub, more = (rest or ""):match("^(%S*)%s*(.-)%s*$")
+        if sub:lower() == "words" then
+            addon.GetDB().spamWords = more; addon.GetDB().spamWordsOn = (more ~= "") or nil
+            addon.Print("blocked words: " .. (more ~= "" and more or "(none)"))
+            addon.RefreshOptions()
+        elseif sub:lower() == "allow" and more ~= "" and addon.SpamAllow then addon.SpamAllow(more)
+        elseif sub:lower() == "block" and more ~= "" and addon.SpamBlockName then addon.SpamBlockName(more)
+        elseif sub:lower() == "on" or sub:lower() == "off" then
+            addon.GetDB().spam = (sub:lower() == "on") or nil
+            addon.Print("spam filters (beta) are " .. sub:lower())
+            addon.RefreshOptions()
+        elseif addon.SpamReport then addon.SpamReport() end
+    elseif a == "new" then
+        if addon.WhatsNew then addon.WhatsNew() end
+    elseif addon.HandleExtraCommand then
+        addon:HandleExtraCommand("chat", (msg or ""):gsub("^%s+", ""))
+    end
+end
+addon.Command = Command
+
+SLASH_CHATTERBOX1 = "/chatterbox"
+SLASH_CHATTERBOX2 = "/cbox"
+if SlashCmdList then SlashCmdList["CHATTERBOX"] = Command end
+
+local events = CreateFrame("Frame")
+for _, e in ipairs({ "ADDON_LOADED", "PLAYER_LOGIN" }) do pcall(events.RegisterEvent, events, e) end
+events:SetScript("OnEvent", function(_, event, arg)
+    if event == "ADDON_LOADED" then
+        if arg == ADDON then addon.InitDB() end
+        return
+    end
+    local settings = db or addon.InitDB()
+    if addon.chatQuiet and not settings.toldQuiet then
+        settings.toldQuiet = true
+        Say("|cff33d6c0Chatterbox:|r " .. QUIET)
+    end
+end)
