@@ -1,4 +1,4 @@
--- Chitchat: what the shared chat files stand on (settings, printing, /chitchat).
+-- Gabby: what the shared chat files stand on (settings, printing, /gabby).
 -- LazyChat.lua (the chat window) and ChatTweaks.lua (Prat-like tweaks) are shared with Forever Lazy and expect ns.addon and ns.L.
 -- With Forever Lazy installed, its own chat is in charge and this addon stays quiet.
 local ADDON, ns = ...
@@ -7,7 +7,7 @@ local addon = {}
 ns.addon = addon
 
 -- the shared files talk about Forever Lazy and its command: say mine instead
-local SWAPS = { { "/lazy chat", "/chitchat" }, { "Forever Lazy", "Chitchat" }, { "LazyChat", "Chitchat" } }
+local SWAPS = { { "/lazy chat", "/gabby" }, { "Forever Lazy", "Gabby" }, { "LazyChat", "Gabby" } }
 function addon.Reword(s)
     if type(s) ~= "string" then return s end
     for _, swap in ipairs(SWAPS) do
@@ -25,7 +25,7 @@ ns.L = addon.Reword
 local function Say(line)
     if DEFAULT_CHAT_FRAME then DEFAULT_CHAT_FRAME:AddMessage(line) else print(line) end
 end
-function addon.Print(msg) Say("|cff33d6c0Chitchat:|r " .. addon.Reword(tostring(msg))) end
+function addon.Print(msg) Say("|cff33d6c0Gabby:|r " .. addon.Reword(tostring(msg))) end
 
 local function Loaded(name)
     local loaded = (C_AddOns and C_AddOns.IsAddOnLoaded) or IsAddOnLoaded
@@ -35,7 +35,7 @@ end
 addon.chatQuiet = Loaded("ForeverLazy") or nil
 addon.chatNoWhispers = true     -- no Whispers tab: whispers are Heyo's job (they still show in General)
 
--- an addon that takes over whispers makes its own sound, so Chitchat keeps quiet when one of these is running (add more here)
+-- an addon that takes over whispers makes its own sound, so Gabby keeps quiet when one of these is running (add more here)
 local WHISPER_ADDONS = { "Heyo", "WIM", "Chatterino" }
 function addon.WhisperElsewhere()
     for _, name in ipairs(WHISPER_ADDONS) do if Loaded(name) then return name end end
@@ -44,8 +44,8 @@ end
 
 local db
 function addon.InitDB()
-    ChitchatDB = ChitchatDB or {}
-    db = ChitchatDB
+    GabbyDB = GabbyDB or {}
+    db = GabbyDB
     if not db.setUp then
         db.setUp = true
         db.chat = true          -- installing this addon is asking for the chat window
@@ -56,11 +56,11 @@ function addon.GetDB() return db or addon.InitDB() end
 function addon.GetRoot() return db or addon.InitDB() end
 function addon.RefreshOptions() if addon.OptionsRefresh then addon.OptionsRefresh() end end
 
-local QUIET = "Forever Lazy is installed, so its own chat is in charge (Options > Chat window). Chitchat is staying out of the way."
+local QUIET = "Forever Lazy is installed, so its own chat is in charge (Options > Chat window). Gabby is staying out of the way."
 
 local function Command(msg)
     -- not through Reword: this one really does mean Forever Lazy's chat
-    if addon.chatQuiet then Say("|cff33d6c0Chitchat:|r " .. QUIET); return end
+    if addon.chatQuiet then Say("|cff33d6c0Gabby:|r " .. QUIET); return end
     local a, rest = (msg or ""):match("^%s*(%S*)%s*(.-)%s*$")
     a = (a or ""):lower()
     if a == "" or a == "options" or a == "settings" or a == "config" then
@@ -95,9 +95,9 @@ local function Command(msg)
 end
 addon.Command = Command
 
-SLASH_CHITCHAT1 = "/chitchat"
-SLASH_CHITCHAT2 = "/chit"
-if SlashCmdList then SlashCmdList["CHITCHAT"] = Command end
+SLASH_GABBY1 = "/gabby"
+SLASH_GABBY2 = "/gab"
+if SlashCmdList then SlashCmdList["GABBY"] = Command end
 
 local events = CreateFrame("Frame")
 for _, e in ipairs({ "ADDON_LOADED", "PLAYER_LOGIN" }) do pcall(events.RegisterEvent, events, e) end
@@ -109,6 +109,6 @@ events:SetScript("OnEvent", function(_, event, arg)
     local settings = db or addon.InitDB()
     if addon.chatQuiet and not settings.toldQuiet then
         settings.toldQuiet = true
-        Say("|cff33d6c0Chitchat:|r " .. QUIET)
+        Say("|cff33d6c0Gabby:|r " .. QUIET)
     end
 end)

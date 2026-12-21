@@ -2,8 +2,8 @@
 local ADDON, ns = ...
 local addon = ns.addon
 
-local panel = CreateFrame("Frame", "Chitchat_Options", UIParent)
-panel.name = "Chitchat"
+local panel = CreateFrame("Frame", "Gabby_Options", UIParent)
+panel.name = "Gabby"
 panel:Hide()
 
 local controls, built, note, content = {}, false, nil, nil
@@ -57,7 +57,7 @@ end
 local sliders = 0
 local function Slider(text, lo, hi, step, format, get, set)
     sliders = sliders + 1
-    local name = "Chitchat_Slider" .. sliders
+    local name = "Gabby_Slider" .. sliders
     local s = CreateFrame("Slider", name, content, "OptionsSliderTemplate")
     s:SetPoint("TOPLEFT", 16, y - 14)
     s:SetWidth(220)
@@ -89,10 +89,10 @@ local function Build()
     built = true
     local title = panel:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
     title:SetPoint("TOPLEFT", 16, -16)
-    title:SetText("Chitchat")
+    title:SetText("Gabby")
     note = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
     note:SetPoint("TOPLEFT", 16, -40)
-    local scroll = CreateFrame("ScrollFrame", "Chitchat_OptionsScroll", panel, "UIPanelScrollFrameTemplate")
+    local scroll = CreateFrame("ScrollFrame", "Gabby_OptionsScroll", panel, "UIPanelScrollFrameTemplate")
     scroll:SetPoint("TOPLEFT", 8, -62)
     scroll:SetPoint("BOTTOMRIGHT", -28, 8)
     content = CreateFrame("Frame", nil, scroll)
@@ -100,7 +100,7 @@ local function Build()
     scroll:SetScrollChild(content)
 
     Heading("Chat window")
-    Check("Use Chitchat: my own chat window", function() return DB().chat == true end,
+    Check("Use Gabby: my own chat window", function() return DB().chat == true end,
         function(v) if addon.ChatEnable then addon.ChatEnable(v) else DB().chat = v or nil end end)
     Check("Lock the chat window in place", function() return DB().chatLock == true end, function(v) DB().chatLock = v or nil; Changed() end)
     Check("Show the time on each chat line", function() return DB().chatTimes ~= false end, function(v) DB().chatTimes = OffFlag(v) end)
@@ -161,7 +161,7 @@ local function Build()
     Check("Block the same message said again within a minute (public chat)", function() return DB().spamRepeats ~= false end, function(v) DB().spamRepeats = OffFlag(v) end)
     Check("Block my own words (separate them with commas):", function() return DB().spamWordsOn == true end, function(v) DB().spamWordsOn = v and true or nil end)
     do
-        local eb = CreateFrame("EditBox", "Chitchat_SpamWords", content, "InputBoxTemplate")
+        local eb = CreateFrame("EditBox", "Gabby_SpamWords", content, "InputBoxTemplate")
         eb:SetPoint("TOPLEFT", 40, y)
         eb:SetSize(300, 20)
         eb:SetAutoFocus(false)
@@ -191,7 +191,7 @@ local function Build()
     Tweak("No brackets around channel names", "chatNoBrackets")
     Tweak("Highlight your name and these words (with a sound):", "chatWordsOn")
     do
-        local eb = CreateFrame("EditBox", "Chitchat_Words", content, "InputBoxTemplate")
+        local eb = CreateFrame("EditBox", "Gabby_Words", content, "InputBoxTemplate")
         eb:SetPoint("TOPLEFT", 40, y)
         eb:SetSize(300, 20)
         eb:SetAutoFocus(false)
@@ -230,7 +230,7 @@ panel:SetScript("OnShow", function() Build(); addon.OptionsRefresh() end)
 
 local category
 if Settings and Settings.RegisterCanvasLayoutCategory then
-    category = Settings.RegisterCanvasLayoutCategory(panel, "Chitchat")
+    category = Settings.RegisterCanvasLayoutCategory(panel, "Gabby")
     Settings.RegisterAddOnCategory(category)
 elseif InterfaceOptions_AddCategory then
     InterfaceOptions_AddCategory(panel)

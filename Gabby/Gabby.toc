@@ -1,12 +1,12 @@
 ## Interface: 16001
-## Title: Chitchat
+## Title: Gabby
 ## Notes: A chat window of its own: tabs you make, search, copy, spam filters (beta) and the usual chat tweaks. Hides itself when quiet.
 ## Version: 0.1.0
 ## X-Whats-New: 0.1.0 | The chat window from Forever Lazy, on its own. Restart the game.
 ## Author: everyday3d
 ## License: GPL-3.0-or-later
-## SavedVariables: ChitchatDB, ChitchatSeen
-## IconTexture: Interface\AddOns\Chitchat\media\icon
+## SavedVariables: GabbyDB, GabbySeen
+## IconTexture: Interface\AddOns\Gabby\media\icon
 ## OptionalDeps: ForeverLazy
 
 WhatsNew.lua

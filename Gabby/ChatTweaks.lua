@@ -13,7 +13,7 @@ local L = ns.L
 local addon = ns.addon
 local function LookPanel(f) if addon.Look then addon.Look.Panel(f) end end
 local Print = addon.Print
-if addon.chatQuiet then return end   -- the standalone Chitchat stands aside when Forever Lazy is installed
+if addon.chatQuiet then return end   -- the standalone Gabby stands aside when Forever Lazy is installed
 
 local function DB() return addon.GetDB() end
 local function On(key) local db = DB(); return db and db[key] == true end
