@@ -1333,6 +1333,19 @@ local function HideGameChat()
     end
     Banish(chat.ScrollBar)
     Banish(chat.ScrollToBottomButton)
+    -- OneForAll's own "hide chat" button (a speech bubble left of the chat) has no use with Gabby's window, which fades by
+    -- itself; it is made after login, so it is looked for now and again
+    local others = { "OneForAllChatHideButton" }
+    local function Others()
+        for i = #others, 1, -1 do
+            local f = _G[others[i]]
+            if f then Banish(f); table.remove(others, i) end
+        end
+    end
+    Others()
+    if C_Timer and C_Timer.After and #others > 0 then
+        for _, s in ipairs({ 1, 3, 8 }) do C_Timer.After(s, Others) end
+    end
     local fading = false
     local function Unseen()
         if fading then return end

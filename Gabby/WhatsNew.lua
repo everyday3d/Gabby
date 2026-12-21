@@ -1,6 +1,10 @@
 -- What's new, shown in the What's new window. Made from CHANGELOG.md by tools\make_whatsnew.ps1: do not edit by hand.
 local ADDON, ns = ...
 ns.NewsData = {
+    { version = "0.1.3", changes = {
+        "OneForAll's own \"hide chat\" button (the little speech bubble left of the chat) is kept hidden while Gabby is running, since Gabby's window hides itself.",
+        "/gabby what names the frame under the mouse, to help find a stray button.",
+    } },
     { version = "0.1.2", changes = {
         "The game's own chat menu button (the little yellow speech bubble) no longer stays on screen after Gabby hides its window. It is kept hidden even when the game tries to show it again.",
     } },

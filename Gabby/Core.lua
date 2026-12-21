@@ -87,6 +87,19 @@ local function Command(msg)
             addon.Print("spam filters (beta) are " .. sub:lower())
             addon.RefreshOptions()
         elseif addon.SpamReport then addon.SpamReport() end
+    elseif a == "what" then
+        -- names whatever the mouse is over, for finding a stray button: hover it, then type /gabby what
+        local f
+        if GetMouseFoci then f = (GetMouseFoci() or {})[1] elseif GetMouseFocus then f = GetMouseFocus() end
+        if not f then addon.Print("the mouse is not over anything with a name"); return end
+        local chain, o = {}, f
+        for _ = 1, 6 do
+            if not o then break end
+            local name = o.GetName and o:GetName() or "(no name)"
+            chain[#chain + 1] = name .. " [" .. (o.GetObjectType and o:GetObjectType() or "?") .. "]"
+            o = o.GetParent and o:GetParent() or nil
+        end
+        addon.Print("under the mouse: " .. table.concat(chain, " < "))
     elseif a == "new" then
         if addon.WhatsNew then addon.WhatsNew() end
     elseif addon.HandleExtraCommand then

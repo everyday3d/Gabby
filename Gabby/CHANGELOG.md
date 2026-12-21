@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.3
+- OneForAll's own "hide chat" button (the little speech bubble left of the chat) is kept hidden while Gabby is running, since Gabby's window hides itself.
+- `/gabby what` names the frame under the mouse, to help find a stray button.
+
 ## 0.1.2
 - The game's own chat menu button (the little yellow speech bubble) no longer stays on screen after Gabby hides its window. It is kept hidden even when the game tries to show it again.
 
