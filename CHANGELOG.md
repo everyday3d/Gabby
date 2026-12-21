@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.2
+- The game's own chat menu button (the little yellow speech bubble) no longer stays on screen after Gabby hides its window. It is kept hidden even when the game tries to show it again.
+
 ## 0.1.1
 - Tabs can be turned off: tick or untick Guild, Party, Trade, LFG, Loot and Mentions in the options, or right-click a tab and choose Turn this tab off. Whatever a tab held still shows in General.
 - Only four tabs to begin with (General, Guild, Party, Trade). LFG, Loot and Mentions are there to turn on. A window still on the first seven tabs moves to the new start.

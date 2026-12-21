@@ -1306,12 +1306,33 @@ local function HideGameChat()
     local chat = _G.ChatFrame1
     hidden = CreateFrame("Frame", "GabbyChatHidden", UIParent)
     hidden:Hide()
-    for _, name in ipairs({ "GeneralDockManager", "ChatFrame1Tab", "ChatFrame1ButtonFrame", "ChatFrameMenuButton",
-        "ChatFrameChannelButton", "QuickJoinToastButton", "ChatFrame1ResizeButton" }) do
-        PutAway(_G[name])
+    -- the game shows some of these again by itself (its chat menu button, the little speech bubble, comes back on mouse-over
+    -- and when the window is arranged), so each is hidden, made see-through and told to hide whenever it is shown
+    local function Banish(f)
+        if not f then return end
+        PutAway(f)
+        if f.Hide then pcall(f.Hide, f) end
+        if f.SetAlpha then pcall(f.SetAlpha, f, 0) end
+        if f.EnableMouse then pcall(f.EnableMouse, f, false) end
+        if hooksecurefunc then
+            if f.Show then hooksecurefunc(f, "Show", function(self) pcall(self.Hide, self) end) end
+            if f.SetAlpha then
+                local setting = false
+                hooksecurefunc(f, "SetAlpha", function(self, a)
+                    if setting or a == 0 then return end
+                    setting = true; pcall(self.SetAlpha, self, 0); setting = false
+                end)
+            end
+        end
     end
-    PutAway(chat.ScrollBar)
-    PutAway(chat.ScrollToBottomButton)
+    for _, name in ipairs({ "GeneralDockManager", "ChatFrame1Tab", "ChatFrame1ButtonFrame", "ChatFrameMenuButton",
+        "ChatFrameChannelButton", "QuickJoinToastButton", "ChatFrame1ResizeButton", "ChatFrameToggleVoiceDeafenButton",
+        "ChatFrameToggleVoiceMuteButton", "ChatFrame1ButtonFrameMinimizeButton", "ChatFrame1ButtonFrameUpButton",
+        "ChatFrame1ButtonFrameDownButton", "ChatFrame1ButtonFrameBottomButton" }) do
+        Banish(_G[name])
+    end
+    Banish(chat.ScrollBar)
+    Banish(chat.ScrollToBottomButton)
     local fading = false
     local function Unseen()
         if fading then return end
