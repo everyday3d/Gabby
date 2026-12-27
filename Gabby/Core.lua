@@ -74,6 +74,8 @@ local function Command(msg)
     elseif a == "tabs" then
         if addon.ChatResetTabs then addon.ChatResetTabs() end
         addon.Print("the tabs are back to the usual ones")
+    elseif a == "spam" and not addon.SPAM_ON then
+        addon.Print("the spam filters are switched off for now")
     elseif a == "spam" then
         local sub, more = (rest or ""):match("^(%S*)%s*(.-)%s*$")
         if sub:lower() == "words" then

@@ -396,7 +396,7 @@ local function ShowPlayer(self, link)
     end
     local guild = UnitName and UnitGuildName and UnitGuildName(short)
     if type(guild) == "string" and guild ~= "" then GameTooltip:AddLine("<" .. guild .. ">", 0.4, 0.8, 0.4) end
-    if DB().spam == true then GameTooltip:AddLine("Ctrl + right-click: block as a gold seller", 0.6, 0.6, 0.6) end
+    if addon.SPAM_ON and DB().spam == true then GameTooltip:AddLine("Ctrl + right-click: block as a gold seller", 0.6, 0.6, 0.6) end
     GameTooltip:Show()
 end
 
@@ -414,14 +414,22 @@ local function MakeLog(index, parent)
             if delta > 0 then self:ScrollToTop() else self:ScrollToBottom() end
             return
         end
-        for _ = 1, 3 do
+        -- never more than a window's worth minus one line, so a short window (three or four lines) does not jump past what is between
+        local step = 3
+        local _, size = self:GetFont()
+        local h = self:GetHeight()
+        if type(size) == "number" and type(h) == "number" and size > 0 and h > 0 then
+            local visible = math.floor(h / (size + 3))
+            step = math.max(1, math.min(3, visible - 1))
+        end
+        for _ = 1, step do
             if delta > 0 then self:ScrollUp() else self:ScrollDown() end
         end
     end)
     -- names, items and the rest work as they do in the game's window; Ctrl + right-click on a name blocks a seller
     f:SetScript("OnHyperlinkClick", function(_, link, text, button)
         local name = PlayerName(link)
-        if name and button == "RightButton" and IsControlKeyDown and IsControlKeyDown() and addon.SpamBlockName then
+        if name and button == "RightButton" and IsControlKeyDown and IsControlKeyDown() and addon.SPAM_ON and addon.SpamBlockName then
             addon.SpamBlockName(name)
             return
         end
@@ -548,6 +556,7 @@ local QUIET, DIM = 15, 0.2
 local quiet, shade = 0, 1
 local inCombat = false
 local function Wake() quiet = 0 end
+function addon.ChatWake() quiet = 0 end
 
 local function TabText(tab)
     local name = L(state[tab].spec.name)
@@ -560,6 +569,7 @@ end
 --------------------------------------------------------------------------------
 local function Receive(text, r, g, b, id, old, kept)
     if type(text) == "nil" then return end
+    if not old and addon.SpamLine then local ok, spam = pcall(addon.SpamLine, text); if ok and spam then return end end
     if not old then text = Stamped(text) end
     local set
     if kept then
@@ -569,6 +579,7 @@ local function Receive(text, r, g, b, id, old, kept)
         set = SourcesOf(text, id, r, g, b)
     end
     text = Marks(text)
+    if not old and addon.ChatTransform then text = addon.ChatTransform(text) end
     if type(r) == "number" and not Secret(r) then r, g, b = Recolour(set, r, g, b) end
     if not old then Wake(); Keep(text, r, g, b, KeyString(set)) end
     for _, spec in ipairs(Active()) do
@@ -713,6 +724,7 @@ local function Tick(_, elapsed)
         shade = shade + (want - shade) * math.min(1, elapsed * (want > shade and 14 or 3))
         if math.abs(shade - want) < 0.02 then shade = want end
         box:SetAlpha(shade)
+        if addon.ShadeHook then pcall(addon.ShadeHook, shade) end
         for _, pop in pairs(pops) do pop:SetAlpha(shade) end
     end
     Latest(elapsed)
@@ -987,6 +999,10 @@ local function TabButton(i)
             ShowMenu(self, entries)
         else
             addon.ChatPick(spec.id)
+            -- Guild and Party tabs speak there; every other tab (General, Trade, ...) goes back to Say
+            if addon.ChatSetKind then
+                addon.ChatSetKind((spec.id == "guild" or spec.id == "party") and spec.id:upper() or "SAY")
+            end
         end
     end)
     Grabbable(tab)
@@ -1284,10 +1300,95 @@ local function TakeEditBox()
         if seating then return end
         seating = true
         eb:ClearAllPoints()
-        eb:SetPoint("TOPLEFT", editPill, "TOPLEFT", 4, 0)
+        eb:SetPoint("TOPLEFT", editPill, "TOPLEFT", 94, 0)
         eb:SetPoint("BOTTOMRIGHT", editPill, "BOTTOMRIGHT", -4, 0)
         seating = false
     end
+    -- a small dropdown at the left of the input box: the channel you are typing in, with its colour; pick another to switch
+    local KINDS = {
+        { "SAY", "Say" }, { "YELL", "Yell" }, { "PARTY", "Party", function() return IsInGroup and IsInGroup() end },
+        { "RAID", "Raid", function() return IsInRaid and IsInRaid() end },
+        { "INSTANCE_CHAT", "Instance", function() return IsInGroup and LE_PARTY_CATEGORY_INSTANCE and IsInGroup(LE_PARTY_CATEGORY_INSTANCE) end },
+        { "GUILD", "Guild", function() return IsInGuild and IsInGuild() end },
+        { "OFFICER", "Officer", function() return IsInGuild and IsInGuild() end },
+    }
+    local function KindName(t)
+        for _, k in ipairs(KINDS) do if k[1] == t then return k[2] end end
+        t = t or "SAY"
+        return t:sub(1, 1) .. t:sub(2):lower():gsub("_chat", "")
+    end
+    local function KindRGB(t)
+        local i = _G.ChatTypeInfo and _G.ChatTypeInfo[t]
+        if i and type(i.r) == "number" then return i.r, i.g, i.b end
+        return 1, 1, 1
+    end
+    local function Chip(t)
+        local r, g, b = KindRGB(t)
+        return string.format("|TInterface\\Buttons\\WHITE8X8:12:12:0:0:8:8:0:8:0:8:%d:%d:%d|t", r * 255, g * 255, b * 255)
+    end
+    local kindBtn = CreateFrame("Button", "GabbyKindButton", editPill)
+    kindBtn:SetSize(84, 24)
+    kindBtn:SetPoint("LEFT", editPill, "LEFT", 6, 0)
+    kindBtn:SetFrameLevel(editPill:GetFrameLevel() + 6)
+    kindBtn.text = kindBtn:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    kindBtn.text:SetPoint("LEFT", 2, 0)
+    kindBtn.arrow = kindBtn:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    kindBtn.arrow:SetPoint("RIGHT", -2, 0); kindBtn.arrow:SetText("v")
+    local function Refresh()
+        local t = eb.GetAttribute and eb:GetAttribute("chatType") or "SAY"
+        local r, g, b = KindRGB(t)
+        kindBtn.text:SetText(Chip(t) .. " " .. KindName(t))
+        kindBtn.text:SetTextColor(r, g, b)
+        if eb.HasFocus and eb:HasFocus() then
+            for _, k in ipairs(KINDS) do if k[1] == t and t ~= "YELL" then DB().chatKind = t end end
+        end
+    end
+    local function Pick(t, quiet)
+        eb:SetAttribute("chatType", t); eb:SetAttribute("stickyType", t)
+        if t ~= "YELL" then DB().chatKind = t end        -- yell is one-off, never the remembered channel
+        if _G.ChatEdit_UpdateHeader then pcall(ChatEdit_UpdateHeader, eb) end
+        Refresh()
+        if not quiet then eb:SetFocus() end
+    end
+    -- a Guild or Party tab sets the box to that channel (only when you can speak there)
+    function addon.ChatSetKind(t)
+        for _, k in ipairs(KINDS) do
+            if k[1] == t then
+                local ok, can = pcall(k[3] or function() return true end)
+                -- a channel you cannot speak in (Party when you are not in a group) drops back to Say, so the box is never left on the last one
+                if ok and can then Pick(t, true) else Pick("SAY", true) end
+                return
+            end
+        end
+    end
+    kindBtn:SetScript("OnClick", function(self)
+        if not (_G.MenuUtil and MenuUtil.CreateContextMenu) then return end
+        MenuUtil.CreateContextMenu(self, function(_, root)
+            for _, k in ipairs(KINDS) do
+                local ok, can = pcall(k[3] or function() return true end)
+                if ok and can then
+                    local r, g, b = KindRGB(k[1])
+                    root:CreateButton(string.format("|cff%02x%02x%02x", r * 255, g * 255, b * 255) .. Chip(k[1]) .. " " .. k[2] .. "|r", function() Pick(k[1]) end)
+                end
+            end
+        end)
+    end)
+    kindBtn:SetScript("OnEnter", function(self)
+        if not GameTooltip then return end
+        GameTooltip:SetOwner(self, "ANCHOR_TOP")
+        GameTooltip:SetText(L("Where you are typing"), 1, 1, 1)
+        GameTooltip:AddLine(L("Click to pick Say, Party, Guild and the rest. The box remembers your last pick."), 0.8, 0.85, 0.9, true)
+        GameTooltip:Show()
+    end)
+    kindBtn:SetScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
+    editHint:ClearAllPoints(); editHint:SetPoint("LEFT", editPill, "LEFT", 98, 0)
+    -- the box starts on the channel you used last
+    local saved = DB().chatKind
+    if saved == "YELL" then saved = nil; DB().chatKind = nil end
+    if saved and DB().chatSticky ~= false then eb:SetAttribute("chatType", saved); eb:SetAttribute("stickyType", saved) end
+    Refresh()
+    if hooksecurefunc and _G.ChatEdit_UpdateHeader then hooksecurefunc("ChatEdit_UpdateHeader", function(e) if e == eb then Refresh() end end) end
+    if eb.HookScript then eb:HookScript("OnEditFocusGained", Refresh); eb:HookScript("OnEditFocusLost", Refresh) end
     Seat()
     if hooksecurefunc then hooksecurefunc(eb, "SetPoint", Seat) end
     if eb.GetRegions then

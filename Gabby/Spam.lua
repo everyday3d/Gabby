@@ -5,6 +5,8 @@
 --   addon.SpamBlocked()          the list of recent blocked lines, newest last
 local ADDON, ns = ...
 local addon = ns.addon
+-- the spam filters are switched off and cannot be turned on until they have been proven safe in game
+addon.SPAM_ON = false
 if addon.chatQuiet then return end
 
 local function DB() return addon.GetDB() end
@@ -144,7 +146,7 @@ end
 local lastCheck = 0
 local function Filter(_, event, msg, author, ...)
     local db = DB()
-    if not db or db.spam ~= true then return false end      -- a beta feature: off until it is turned on
+    if not addon.SPAM_ON or not db or db.spam ~= true then return false end      -- switched off for now: see SPAM_ON
     if type(msg) ~= "string" or Secret(msg) then return false end
     if type(author) == "string" and not Secret(author) then
         local me = Me()
@@ -207,12 +209,20 @@ local function Filter(_, event, msg, author, ...)
 end
 addon.SpamFilter = Filter
 
-if ChatFrame_AddMessageEventFilter then
-    for _, e in ipairs({ "CHAT_MSG_CHANNEL", "CHAT_MSG_SAY", "CHAT_MSG_YELL", "CHAT_MSG_EMOTE", "CHAT_MSG_WHISPER" }) do
-        pcall(ChatFrame_AddMessageEventFilter, e, Filter)
-    end
+-- No message filter on the game's chat (it would taint it): Gabby's window asks this about each line it takes in.
+function addon.SpamLine(line)
+    if type(line) ~= "string" or (_G.issecretvalue and _G.issecretvalue(line)) then return false end
+    local author, msg = line:match("|Hplayer:([^:|]+)[^|]*|h.-|h.-: (.*)$")
+    if not author then return false end
+    local event
+    if line:find("To |Hplayer") then return false
+    elseif line:find(" whispers: ") then event = "CHAT_MSG_WHISPER"
+    elseif line:find(" yells: ") then event = "CHAT_MSG_YELL"
+    elseif line:find(" says: ") then event = "CHAT_MSG_SAY"
+    elseif line:find("|Hchannel:channel") then event = "CHAT_MSG_CHANNEL"
+    else return false end
+    return Filter(nil, event, msg, author) and true or false
 end
-
 --------------------------------------------------------------------------------
 -- /gabby spam
 --------------------------------------------------------------------------------

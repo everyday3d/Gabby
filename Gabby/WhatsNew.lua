@@ -1,6 +1,14 @@
 -- What's new, shown in the What's new window. Made from CHANGELOG.md by tools\make_whatsnew.ps1: do not edit by hand.
 local ADDON, ns = ...
 ns.NewsData = {
+    { version = "0.2.0", changes = {
+        "The options page has a new look: a title band, a switch for each setting and teal buttons.",
+        "The spam filters are switched off for now.",
+        "Time stamps and the other chat extras now work in Gabby's own window and leave the game's chat alone.",
+        "Fully quit and restart the game after updating (there is a new file).",
+        "Gabby no longer changes the game's own chat handling, which could cause errors in dungeons.",
+        "Scrolling a short chat window no longer jumps past lines.",
+    } },
     { version = "0.1.3", changes = {
         "OneForAll's own \"hide chat\" button (the little speech bubble left of the chat) is kept hidden while Gabby is running, since Gabby's window hides itself.",
         "/gabby what names the frame under the mouse, to help find a stray button.",
