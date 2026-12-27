@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1
+
+### Fixed
+- Gabby now really leaves the game's chat handling alone. 0.2.0 still hooked into it, which could cause errors, mostly in dungeons.
+- Links, highlighted words and the other chat extras show in Gabby's own window.
+
 ## 0.2.0
 
 ### Changed

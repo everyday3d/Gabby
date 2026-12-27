@@ -1,6 +1,10 @@
 -- What's new, shown in the What's new window. Made from CHANGELOG.md by tools\make_whatsnew.ps1: do not edit by hand.
 local ADDON, ns = ...
 ns.NewsData = {
+    { version = "0.2.1", changes = {
+        "Gabby no longer hooks into the game's own chat, which could cause errors, mostly in dungeons.",
+        "Links, highlighted words and the other chat extras show in Gabby's own window.",
+    } },
     { version = "0.2.0", changes = {
         "The options page has a new look: a title band, a switch for each setting and teal buttons.",
         "The spam filters are switched off for now.",
