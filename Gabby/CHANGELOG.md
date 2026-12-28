@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.2
+
+### Changed
+- Rounder corners on windows, buttons and panels, and switches where there were still tick boxes.
+
 ## 0.2.1
 
 ### Fixed

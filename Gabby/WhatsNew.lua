@@ -1,8 +1,11 @@
 -- What's new, shown in the What's new window. Made from CHANGELOG.md by tools\make_whatsnew.ps1: do not edit by hand.
 local ADDON, ns = ...
 ns.NewsData = {
+    { version = "0.2.2", changes = {
+        "Rounder corners on windows, buttons and panels, and switches where there were still tick boxes.",
+    } },
     { version = "0.2.1", changes = {
-        "Gabby no longer hooks into the game's own chat, which could cause errors, mostly in dungeons.",
+        "Gabby now really leaves the game's chat handling alone. 0.2.0 still hooked into it, which could cause errors, mostly in dungeons.",
         "Links, highlighted words and the other chat extras show in Gabby's own window.",
     } },
     { version = "0.2.0", changes = {

@@ -1,8 +1,8 @@
 ## Interface: 16001
 ## Title: Gabby
 ## Notes: A chat window of its own: tabs you make, search, copy, spam filters (beta) and the usual chat tweaks. Hides itself when quiet.
-## Version: 0.2.1
-## X-Whats-New: 0.2.1 | Gabby leaves the game's chat alone, so no more chat errors from it.
+## Version: 0.2.2
+## X-Whats-New: 0.2.2 | Rounder corners and switches.
 ## Author: everyday3d
 ## License: GPL-3.0-or-later
 ## SavedVariables: GabbyDB, GabbySeen
