@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.3
+
+### Fixed
+- Class colors in chat no longer cause "secret string" errors in dungeons.
+
 ## 0.2.2
 
 ### Changed

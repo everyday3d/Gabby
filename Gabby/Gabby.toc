@@ -1,8 +1,8 @@
 ## Interface: 16001
 ## Title: Gabby
 ## Notes: A chat window of its own: tabs you make, search, copy, spam filters (beta) and the usual chat tweaks. Hides itself when quiet.
-## Version: 0.2.2
-## X-Whats-New: 0.2.2 | Rounder corners and switches.
+## Version: 0.2.3
+## X-Whats-New: 0.2.3 | No more "secret string" errors in dungeons from class colors.
 ## Author: everyday3d
 ## License: GPL-3.0-or-later
 ## SavedVariables: GabbyDB, GabbySeen

@@ -1,6 +1,9 @@
 -- What's new, shown in the What's new window. Made from CHANGELOG.md by tools\make_whatsnew.ps1: do not edit by hand.
 local ADDON, ns = ...
 ns.NewsData = {
+    { version = "0.2.3", changes = {
+        "Class colors in chat no longer cause \"secret string\" errors in dungeons.",
+    } },
     { version = "0.2.2", changes = {
         "Rounder corners on windows, buttons and panels, and switches where there were still tick boxes.",
     } },
